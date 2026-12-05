@@ -31,7 +31,22 @@ function ScrubWord({ children, progress, range }) {
 export default function Home() {
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [activePortfolioTab, setActivePortfolioTab] = useState("Projects");
+  const [activePortfolioIndex, setActivePortfolioIndex] = useState(0);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [isCarouselDragging, setIsCarouselDragging] = useState(false);
+  const [carouselDragProgress, setCarouselDragProgress] = useState(0);
+  const [carouselDragLayout, setCarouselDragLayout] = useState({
+    step: 300,
+    depth: 180,
+    angle: 52,
+    sideScale: 0.78,
+  });
+  const carouselDragRef = useRef({
+    pointerId: null,
+    startX: 0,
+    hasMoved: false,
+    suppressClickUntil: 0,
+  });
 
   const openProjectDetails = (project) => {
     setSelectedProject(project);
@@ -84,7 +99,27 @@ export default function Home() {
           { label: "Laporan", url: "https://docs.google.com/document/d/1FnoLyZSRQFb8ZD8fXEwf2-agueOWo-GT2XacSbtQGZk/edit?usp=sharing" },
         ],
       },
+      {
+        id: 3,
+        category: "Kewarganegaraan",
+        title: "Dinamika Komentar Netizen Periode Agustus-September di Dalam Comment Section Konten Youtube Maudy Ayunda: Analisis Menurut UU No. 1 Tahun 2024",
+        description:
+          "Kajian tentang dinamika komentar netizen pada konten YouTube Maudy Ayunda selama Agustus-September, dengan menyoroti cara berpendapat dan etika komunikasi digital menurut UU No. 1 Tahun 2024.",
+        imageLabel: "Kewarganegaraan Project Image",
+        imageSrc:
+          "/assets/maudy_ayunda_thumbnail.png",
+        overview:
+          "Proyek ini menganalisis ragam interaksi dan penyampaian pendapat di kolom komentar konten YouTube Maudy Ayunda pada periode Agustus-September. Pembahasan meninjau dinamika percakapan di ruang digital serta tanggung jawab berkomunikasi yang berkaitan dengan UU No. 1 Tahun 2024 tentang perubahan kedua atas Undang-Undang Informasi dan Transaksi Elektronik.",
+        links: [
+          { label: "Blog", url: "https://kewarganegaraank2.wordpress.com/" },
+          { label: "Proposal", url: "https://docs.google.com/document/d/11sZfhK1sQDFLTGSRoQz7UduPDM6oCtEV0JPQGWUhbAQ/edit?usp=sharing" },
+          { label: "Podcast", url: "https://www.youtube.com/watch?v=j4tRftZeNkI" },
+          { label: "Videografis", url: "https://www.youtube.com/watch?v=nAaaOd5-0Xg&t=1s" },
+          { label: "Laporan", url: "https://docs.google.com/document/d/14B2CPEf9pF4YIXDLY2LA8DEQYxn0KyHE248L0iBowxo/edit?usp=sharing" },
+        ],
+      },
     ],
+
     Certificates: [
       {
         id: 1,
@@ -102,6 +137,8 @@ export default function Home() {
       },
     ],
   };
+
+  const activePortfolioItems = portfolioData[activePortfolioTab];
 
   const helloTextRef = useRef(null);
   const overlayRef = useRef(null);
@@ -706,35 +743,224 @@ export default function Home() {
                 key={tab}
                 type="button"
                 className={`tab-button ${activePortfolioTab === tab ? 'active' : ''}`}
-                onClick={() => setActivePortfolioTab(tab)}
+                onClick={() => {
+                  setActivePortfolioTab(tab);
+                  setActivePortfolioIndex(0);
+                }}
               >
                 {tab}
               </button>
             ))}
           </div>
 
-          <div className="project-grid">
-            {portfolioData[activePortfolioTab].map((item) => (
-              <div key={item.id} className="project-card reveal-up">
-                <div className="project-card-image">
-                  {item.imageSrc ? (
-                    <img src={item.imageSrc} alt={item.title} />
-                  ) : (
-                    <span>{item.imageLabel}</span>
-                  )}
-                </div>
-                <span className="section-tag">{item.category}</span>
-                <h3>{item.title}</h3>
-                <p>{item.description}</p>
-                <button
-                  type="button"
-                  className="project-link"
-                  onClick={() => openProjectDetails(item)}
-                >
-                  View Details
-                </button>
+          <div
+            className="project-carousel"
+            role="region"
+            aria-label={`${activePortfolioTab} portfolio`}
+            aria-roledescription="carousel"
+          >
+            <div
+              className={`project-carousel-viewport ${isCarouselDragging ? "is-dragging" : ""}`}
+              onPointerDown={(event) => {
+                if (
+                  !event.isPrimary ||
+                  event.button !== 0 ||
+                  (event.target instanceof Element &&
+                    event.target.closest("button, a"))
+                ) {
+                  return;
+                }
+
+                carouselDragRef.current.pointerId = event.pointerId;
+                carouselDragRef.current.startX = event.clientX;
+                carouselDragRef.current.hasMoved = false;
+                const isMobileCarousel = window.matchMedia(
+                  "(max-width: 768px)"
+                ).matches;
+                setCarouselDragLayout(
+                  isMobileCarousel
+                    ? { step: 145, depth: 130, angle: 45, sideScale: 0.72 }
+                    : { step: 300, depth: 180, angle: 52, sideScale: 0.78 }
+                );
+                setCarouselDragProgress(0);
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={(event) => {
+                const drag = carouselDragRef.current;
+                if (drag.pointerId !== event.pointerId) {
+                  return;
+                }
+
+                const distance = event.clientX - drag.startX;
+                if (!drag.hasMoved && Math.abs(distance) > 10) {
+                  drag.hasMoved = true;
+                  setIsCarouselDragging(true);
+                }
+
+                if (drag.hasMoved) {
+                  const progress = distance / carouselDragLayout.step;
+                  setCarouselDragProgress(
+                    Math.max(-1, Math.min(1, progress))
+                  );
+                }
+              }}
+              onPointerUp={(event) => {
+                const drag = carouselDragRef.current;
+                if (drag.pointerId !== event.pointerId) {
+                  return;
+                }
+
+                const distance = event.clientX - drag.startX;
+                const hasDragged = drag.hasMoved;
+                drag.pointerId = null;
+                setCarouselDragProgress(0);
+                setIsCarouselDragging(false);
+
+                if (hasDragged) {
+                  drag.suppressClickUntil = Date.now() + 300;
+                }
+                drag.hasMoved = false;
+
+                if (!hasDragged || Math.abs(distance) < 64) {
+                  return;
+                }
+
+                const direction = distance < 0 ? 1 : -1;
+                setActivePortfolioIndex(
+                  (index) =>
+                    (index + direction + activePortfolioItems.length) %
+                    activePortfolioItems.length
+                );
+              }}
+              onPointerCancel={(event) => {
+                const drag = carouselDragRef.current;
+                if (drag.pointerId !== event.pointerId) {
+                  return;
+                }
+
+                drag.pointerId = null;
+                drag.hasMoved = false;
+                setCarouselDragProgress(0);
+                setIsCarouselDragging(false);
+              }}
+              onClickCapture={(event) => {
+                const drag = carouselDragRef.current;
+                if (Date.now() < drag.suppressClickUntil) {
+                  drag.suppressClickUntil = 0;
+                  event.preventDefault();
+                  event.stopPropagation();
+                }
+              }}
+            >
+              <div className="project-carousel-track">
+                {activePortfolioItems.map((item, index) => {
+                  const isActive = index === activePortfolioIndex;
+                  const rawOffset = index - activePortfolioIndex;
+                  const halfItemCount = activePortfolioItems.length / 2;
+                  let relativeOffset =
+                    rawOffset >= halfItemCount
+                      ? rawOffset - activePortfolioItems.length
+                      : rawOffset < -halfItemCount
+                        ? rawOffset + activePortfolioItems.length
+                        : rawOffset;
+                  if (
+                    activePortfolioItems.length === 2 &&
+                    isCarouselDragging &&
+                    !isActive
+                  ) {
+                    relativeOffset = carouselDragProgress < 0 ? 1 : -1;
+                  }
+                  const slidePosition = isActive
+                    ? "is-active"
+                    : relativeOffset < 0
+                      ? "is-previous"
+                      : "is-next";
+                  const dragOffset = isCarouselDragging
+                    ? carouselDragProgress
+                    : 0;
+                  const visualOffset = relativeOffset + dragOffset;
+                  const distanceFromCenter = Math.abs(visualOffset);
+                  const drag = carouselDragLayout;
+                  const slideDragStyle = isCarouselDragging
+                    ? {
+                        transform: `translate(-50%, -50%) translateX(${visualOffset * drag.step}px) translateZ(${-distanceFromCenter * drag.depth}px) rotateY(${visualOffset * drag.angle}deg) scale(${1 - distanceFromCenter * (1 - drag.sideScale)})`,
+                        opacity: Math.max(0, 1 - distanceFromCenter * 0.38),
+                        filter: `brightness(${1 - distanceFromCenter * 0.28}) saturate(${1 - distanceFromCenter * 0.2})`,
+                        zIndex: Math.round(100 - distanceFromCenter * 10),
+                      }
+                    : undefined;
+
+                  return (
+                    <div
+                      key={`${activePortfolioTab}-${item.id}`}
+                      className={`project-carousel-slide ${slidePosition}`}
+                      style={slideDragStyle}
+                      role="group"
+                      aria-roledescription="slide"
+                      aria-label={`${index + 1} of ${activePortfolioItems.length}`}
+                      aria-hidden={!isActive}
+                      inert={!isActive}
+                    >
+                      <article className="project-card">
+                        <div className="project-card-image">
+                          {item.imageSrc ? (
+                            <img
+                              src={item.imageSrc}
+                              alt={item.title}
+                              draggable={false}
+                            />
+                          ) : (
+                            <span>{item.imageLabel}</span>
+                          )}
+                        </div>
+                        <span className="section-tag">{item.category}</span>
+                        <h3>{item.title}</h3>
+                        <p>{item.description}</p>
+                        <button
+                          type="button"
+                          className="project-link"
+                          onClick={() => openProjectDetails(item)}
+                        >
+                          View Details
+                        </button>
+                      </article>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
+            </div>
+
+            <div className="project-carousel-controls">
+              <button
+                type="button"
+                className="project-carousel-button project-carousel-button-previous"
+                aria-label="Show previous portfolio item"
+                onClick={() =>
+                  setActivePortfolioIndex(
+                    (index) =>
+                      (index - 1 + activePortfolioItems.length) %
+                      activePortfolioItems.length
+                  )
+                }
+              >
+                ←
+              </button>
+              <span className="project-carousel-status" aria-live="polite">
+                {activePortfolioIndex + 1} / {activePortfolioItems.length}
+              </span>
+              <button
+                type="button"
+                className="project-carousel-button project-carousel-button-next"
+                aria-label="Show next portfolio item"
+                onClick={() =>
+                  setActivePortfolioIndex(
+                    (index) => (index + 1) % activePortfolioItems.length
+                  )
+                }
+              >
+                →
+              </button>
+            </div>
           </div>
         </section>
 
