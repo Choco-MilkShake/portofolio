@@ -1267,6 +1267,18 @@ section {
     line-height: 1.75;
 }
 
+.project-repository-link {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: rgba(56, 189, 248, 0.6);
+    text-underline-offset: 4px;
+    transition: color 0.2s ease;
+}
+
+.project-repository-link:hover {
+    color: #38bdf8;
+}
+
 .project-detail-section ul {
     margin: 0;
     padding-left: 1.2rem;

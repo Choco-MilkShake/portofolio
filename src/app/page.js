@@ -67,7 +67,7 @@ export default function Home() {
         description: "Sebuah Web Application yang dibuat untuk melakukan tracking jadwal bus universitas dan angkutan kawasan.",
         imageLabel: "SuMo App Preview",
         imageSrc: "/assets/sumo-app.svg",
-        overview: "SuMo dirancang sebagai dasbor mobilitas yang membantu mahasiswa dan pengunjung kampus melacak jadwal bus dan transportasi area secara real time.",
+        overview: "SuMo dirancang sebagai dasbor mobilitas yang membantu mahasiswa dan pengunjung kampus melacak jadwal bus dan transportasi area secara real time. ",
         why: [
           "Menyediakan visibilitas instan terhadap ketersediaan shuttle dan rute aktif.",
           "Memungkinkan admin memperbarui jadwal dan status transportasi dengan cepat.",
@@ -79,6 +79,7 @@ export default function Home() {
           "Simple & Intuitive Design",
         ],
         techUsed: ["Python", "Vue"],
+        repository: "https://github.com/Choco-MilkShake/SuMo-Mobility-App",
       },
       {
         id: 2,
@@ -1018,6 +1019,20 @@ export default function Home() {
                         <li key={item}>{item}</li>
                       ))}
                     </ul>
+                  </div>
+                )}
+
+                {selectedProject.repository && (
+                  <div className="project-detail-section">
+                    <h3>Project Repository</h3>
+                    <a
+                      className="project-repository-link"
+                      href={selectedProject.repository}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Choco-MilkShake/SuMo-Mobility-App
+                    </a>
                   </div>
                 )}
               </div>
