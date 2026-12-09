@@ -92,6 +92,11 @@ export default function Home() {
           "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj3nCJe4awg_9KzHF2DSHiQdCMEKbu75vfTP7p8G59JV611Pi7YMooaQDm3hpt5KLP_nyK2vr6Wa46evXSVlCXa_x5dUzmDefNebwE5WoenZaPp-7twu3OcqJr2xjd3iHU0cscY7BTiJaeKjsqwTrgYM1InN7qfmmzAGX49IAdqsN3ga5t1KjBB5zwBrg2w/w1200-h675-p-k-no-nu/Pancasila.jpg",
         overview:
           "Saring Sebelum Sharing adalah kampanye edukasi untuk memberi bekal mahasiswa dalam mengenali, menilai, dan menolak konten radikalisme di platform Tiktok dan internet.",
+        projectRoles: [
+          "Voice Actor",
+          "Pewawancara",
+          "Editor laporan & Proposal",
+        ],
         links: [
           { label: "Blog", url: "https://nicholaswijayapradita.blogspot.com/?m=1" },
           { label: "Proposal", url: "https://docs.google.com/document/d/1CP1GpujhF6zESEUAGwNOq-an_54TS6q1HiyTW0FVazQ/edit?usp=sharing" },
@@ -111,6 +116,7 @@ export default function Home() {
           "/assets/maudy_ayunda_thumbnail.png",
         overview:
           "Proyek ini menganalisis ragam interaksi dan penyampaian pendapat di kolom komentar konten YouTube Maudy Ayunda pada periode Agustus-September. Pembahasan meninjau dinamika percakapan di ruang digital serta tanggung jawab berkomunikasi yang berkaitan dengan UU No. 1 Tahun 2024 tentang perubahan kedua atas Undang-Undang Informasi dan Transaksi Elektronik.",
+        projectRoles: ["Cameraman", "Editor Laporan & Proposal"],
         links: [
           { label: "Blog", url: "https://kewarganegaraank2.wordpress.com/" },
           { label: "Proposal", url: "https://docs.google.com/document/d/11sZfhK1sQDFLTGSRoQz7UduPDM6oCtEV0JPQGWUhbAQ/edit?usp=sharing" },
@@ -1042,23 +1048,36 @@ export default function Home() {
                   <img src={selectedProject.imageSrc} alt={selectedProject.title} />
                 </div>
 
-                <div className="project-detail-section">
-                  <h3>Main Features</h3>
-                  <ul>
-                    {selectedProject.mainFeatures?.map((feature) => (
-                      <li key={feature}>{feature}</li>
-                    ))}
-                  </ul>
-                </div>
+                {selectedProject.projectRoles ? (
+                  <div className="project-detail-section">
+                    <h3>Peran Dalam Project</h3>
+                    <ul className="project-detail-role-list">
+                      {selectedProject.projectRoles.map((role) => (
+                        <li key={role}>{role}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : (
+                  <>
+                    <div className="project-detail-section">
+                      <h3>Main Features</h3>
+                      <ul>
+                        {selectedProject.mainFeatures?.map((feature) => (
+                          <li key={feature}>{feature}</li>
+                        ))}
+                      </ul>
+                    </div>
 
-                <div className="project-detail-section">
-                  <h3>Tech Used</h3>
-                  <ul className="project-detail-tech-list">
-                    {selectedProject.techUsed?.map((tech) => (
-                      <li key={tech}>{tech}</li>
-                    ))}
-                  </ul>
-                </div>
+                    <div className="project-detail-section">
+                      <h3>Tech Used</h3>
+                      <ul className="project-detail-tech-list">
+                        {selectedProject.techUsed?.map((tech) => (
+                          <li key={tech}>{tech}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>

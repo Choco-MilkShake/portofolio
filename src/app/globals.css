@@ -1325,7 +1325,8 @@ section {
     display: block;
 }
 
-.project-detail-tech-list {
+.project-detail-tech-list,
+.project-detail-role-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1334,7 +1335,12 @@ section {
     grid-template-columns: repeat(2, minmax(140px, 1fr));
 }
 
-.project-detail-tech-list li {
+.project-detail-role-list {
+    grid-template-columns: 1fr;
+}
+
+.project-detail-tech-list li,
+.project-detail-role-list li {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 14px;
